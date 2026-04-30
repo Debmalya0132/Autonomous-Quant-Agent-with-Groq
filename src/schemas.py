@@ -46,3 +46,23 @@ class StrategyReport(BaseModel):
     description: str
     equity_curve: List[float] = Field(default_factory=list)
     status: str = "approved"
+
+
+class FundamentalReport(BaseModel):
+    """Evaluation from the FundamentalAgent."""
+    approved: bool
+    reason: str
+
+
+class SentimentReport(BaseModel):
+    """Evaluation from the SentimentAgent."""
+    approved: bool
+    reason: str
+
+
+class ExecutionReport(BaseModel):
+    """Result of an ExecutionAgent trade attempt."""
+    trade_executed: bool
+    action: str  # "buy", "sell", "hold"
+    quantity: float
+    message: str

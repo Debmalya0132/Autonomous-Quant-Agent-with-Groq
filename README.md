@@ -1,26 +1,40 @@
-# 🧠 Autonomous Quant Research Agent
+# 🧠 Autonomous Quant Research Agent & Hedge Fund
 
-An **agentic AI system** that generates, tests, and refines quantitative trading strategies using LLM-inspired workflows, real financial data, and a modular multi-agent architecture. Powered by **Groq** (Llama 3).
+An **agentic AI system** that generates, tests, refines, and **autonomously executes** quantitative trading strategies. Powered by **Groq** (Llama 3) for lightning-fast reasoning, **Alpaca** for live paper-trading execution, and **Render** for 24/7 cloud autonomy.
 
----
-
-## 🚀 Overview
-
-This project simulates a **quant researcher workflow**. Instead of just answering questions, the system **iterates, evaluates, and improves** strategies like a real analyst.
-
-1. **Generate hypotheses** (Research Agent)  
-2. **Collect & prepare data** (Data Agent)  
-3. **Run backtests** (Experiment Agent)  
-4. **Evaluate performance** (Critic Agent)  
-5. **Refine strategies** (Orchestrator)  
-6. **Generate reports** (Strategy Agent)
+![Quant Architecture](assets/architecture.png)
 
 ---
 
-## 🏗️ Architecture
+## 🚀 The Ultimate Automation Upgrade
+
+This project has evolved from a local research script into a fully autonomous, self-healing cloud hedge fund.
+
+### ✨ Key Features
+1. **End-to-End AI Reasoning**:
+   * **Generates hypotheses** (Research Agent)
+   * **Pre-Trade Filters** via live Financial News & Sentiment (Fundamental & Sentiment Agents)
+   * **Backtests** using Vectorized engines (Experiment Agent)
+   * **Evaluates & Refines** based on strict risk thresholds (Critic Agent & Orchestrator)
+2. **Live Trading Execution (`ExecutionAgent`)**:
+   * Automatically places fractional/notional market orders via **Alpaca API**.
+   * Dynamically calculates 5% position sizing based on real-time account buying power.
+   * Auto-adjusts formatting for Crypto vs. Equities (e.g., 24/7 GTC orders for Bitcoin).
+3. **Automated Risk Management (`PortfolioAgent`)**:
+   * Continuously monitors your entire open Alpaca portfolio.
+   * Hardcoded **Take Profit (+15%)** and **Stop Loss (-5%)** rules to automatically liquidate positions and protect capital.
+4. **Mobile Push Notifications**:
+   * Real-time Discord/Telegram webhooks. Your phone buzzes the exact second the bot buys or sells an asset.
+5. **100% Cloud Autonomous**:
+   * Infrastructure-as-code (`render.yaml`) ready for 1-click deployment to Render.com.
+   * Fully automated via Cron Jobs (`/deploy` at 9:00 AM, `/rebalance` at 3:45 PM).
+
+---
+
+## 🏗️ Agent Architecture
 
 ```text
-User Query
+User Query / Scheduled Cron Job
     │
     ▼
 QuantAgentWorkflow (Orchestrator)
@@ -33,19 +47,14 @@ QuantAgentWorkflow (Orchestrator)
     │
     ├─► CriticAgent     ── Rule-based + Llama 3 scoring → approve / reject + reason
     │
-    ├─► [Refinement Loop] ── If rejected, mutate hypothesis and retry (up to 3 times)
+    ├─► [Refinement]    ── If rejected, mutate hypothesis and retry (up to 3 times)
     │
-    └─► StrategyAgent   ── Summarize final approved strategy as narrative report
+    └─► ExecutionAgent  ── If approved, deploy live trade to Alpaca & ping Discord
 ```
-
-### Supported Strategies
-*   **Momentum**: Trend following based on N-day returns.
-*   **Mean Reversion**: Oversold/Overbought entries based on RSI.
-*   **Breakout**: Donchian Channel ceiling breaks.
 
 ---
 
-## 🛠️ Installation
+## 🛠️ Installation & Setup
 
 ### 1. Clone & Install
 ```bash
@@ -54,67 +63,50 @@ cd quant-agent
 pip install -r requirements.txt
 ```
 
-### 2. Configure LLM (Groq)
-The system runs in a rule-based mock mode by default. To unlock the AI reasoning engine, get a free API key from [Groq](https://console.groq.com/).
-
+### 2. Environment Variables (`.env`)
+Create your `.env` file from the example:
 ```bash
 cp .env.example .env
 ```
-Edit `.env` and add your key:
+Add your API keys to unlock the full potential:
 ```env
+# === LLM Provider ===
 GROQ_API_KEY=gsk_your_api_key_here
-```
 
----
-
-## 💻 Usage
-
-### Option 1: Command Line (CLI)
-Run a single query straight from the terminal.
-```bash
-cd src
-python main.py "Find an interesting breakout strategy for TSLA"
-```
-
-### Option 2: REST API (FastAPI)
-Start the web server locally.
-```bash
-python -m uvicorn api.app:app --reload
-```
-Navigate to **http://localhost:8000/docs** to use the interactive Swagger UI.
-
-### Option 3: Docker 🐳
-Run the entire application in an isolated container.
-```bash
-docker compose up --build
-```
-*The API will be exposed at `http://localhost:8000`.*
-
----
-
-## 🧪 Testing
-
-The backtesting engine and agent logic are fully tested.
-```bash
-pytest tests/ -v
-```
-
----
-
-## 📊 Backtest Metrics Evaluated
-*   **Sharpe Ratio** (Risk-adjusted return)
-*   **CAGR** (Compound Annual Growth Rate)
-*   **Maximum Drawdown** (Worst historical loss)
-*   **Win Rate** (% of profitable trades)
-*   **Total Trades** (Statistical significance)
-
----
-
-## ⚙️ Configuration
-You can tweak the strictness of the Critic Agent in the `.env` file:
-```env
-MAX_ITERATIONS=3
+# === Critic Thresholds ===
 SHARPE_THRESHOLD=0.8
 MAX_DRAWDOWN_THRESHOLD=0.20
 MIN_WIN_RATE=0.45
+
+# === Execution (Alpaca) ===
+ALPACA_API_KEY=your_alpaca_key_here
+ALPACA_SECRET_KEY=your_alpaca_secret_here
+ALPACA_PAPER=True
+
+# === Notifications ===
+DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/...
 ```
+
+---
+
+## ☁️ Cloud Deployment (Render)
+
+We have configured a `render.yaml` file so you can host this bot 24/7 for free.
+
+1. Push this repository to your GitHub account.
+2. Go to **Render.com** > **New** > **Blueprint**.
+3. Connect your GitHub repository.
+4. **IMPORTANT:** Go to the Render Dashboard > Environment Variables, and add your API keys there (`GROQ_API_KEY`, `ALPACA_API_KEY`, `ALPACA_SECRET_KEY`, `DISCORD_WEBHOOK_URL`). Do not commit them to GitHub!
+5. **Set up Cron Jobs:**
+   * Create a cron job in Render to ping `https://your-app-url.onrender.com/deploy` every morning to buy.
+   * Create a cron job to ping `https://your-app-url.onrender.com/rebalance` every afternoon to manage your portfolio.
+
+---
+
+## 💻 Local Usage
+
+Start the beautiful web dashboard locally:
+```bash
+python -m uvicorn api.app:app --reload
+```
+Navigate to **http://localhost:8000/** to access the UI, click a suggested strategy, and watch the AI work!

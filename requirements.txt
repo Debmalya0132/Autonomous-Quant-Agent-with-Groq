@@ -12,3 +12,4 @@ plotly
 pytest
 httpx
 ta
+alpaca-py

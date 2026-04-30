@@ -12,9 +12,13 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from orchestrator.workflow import QuantAgentWorkflow
+from agents.execution_agent import ExecutionAgent
+from agents.portfolio_agent import PortfolioAgent
+from schemas import StrategyReport
 
 # ── App Setup ─────────────────────────────────────────────────────────────────
 
@@ -45,8 +49,8 @@ class RunRequest(BaseModel):
 
 # ── Endpoints ─────────────────────────────────────────────────────────────────
 
-@app.get("/", tags=["Meta"])
-def root():
+@app.get("/api/info", tags=["Meta"])
+def api_info():
     return {
         "message": "Autonomous Quant Research Agent API",
         "version": "1.0.0",
@@ -77,3 +81,43 @@ def run_agent(request: RunRequest):
         return result
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc))
+
+
+@app.post("/deploy", tags=["Execution"])
+def deploy_agent(request: RunRequest):
+    """
+    Run the full pipeline and if approved, execute a paper trade via Alpaca.
+    """
+    try:
+        result = workflow.run(request.query)
+        
+        if result.get("status") == "approved":
+            strategy_data = result.get("strategy")
+            report = StrategyReport(**strategy_data)
+            
+            exec_agent = ExecutionAgent()
+            exec_result = exec_agent.run(report)
+            
+            result["execution"] = exec_result.model_dump()
+            
+        return result
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+@app.post("/rebalance", tags=["Portfolio"])
+def rebalance_portfolio():
+    """
+    Trigger the Portfolio Agent to check all open Alpaca positions
+    and automatically sell any that hit the profit/loss thresholds.
+    """
+    try:
+        agent = PortfolioAgent()
+        return agent.run()
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+# ── Static Frontend ───────────────────────────────────────────────────────────
+
+frontend_path = os.path.join(os.path.dirname(__file__), "..", "frontend")
+if os.path.exists(frontend_path):
+    app.mount("/", StaticFiles(directory=frontend_path, html=True), name="frontend")

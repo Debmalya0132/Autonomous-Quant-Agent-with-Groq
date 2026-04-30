@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autonomous Quant Agent</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-mesh"></div>
+    
+    <main class="container">
+        <header>
+            <div class="logo">
+                <span class="brain-icon">🧠</span>
+                <h1>Quant Agent</h1>
+            </div>
+            <p>Describe your strategy and the agent will build, backtest, and refine it autonomously.</p>
+        </header>
+
+        <section class="search-section">
+            <form id="query-form" class="search-bar">
+                <input type="text" id="query-input" placeholder="e.g. Find a breakout strategy for TSLA..." required autocomplete="off">
+                <button type="submit" id="submit-btn">Run Backtest</button>
+                <button type="button" id="deploy-btn" style="background: var(--success); color: white; border: none; padding: 0 2rem; border-radius: 40px; font-weight: 600; cursor: pointer; transition: all 0.2s ease;">Deploy Live Trade</button>
+            </form>
+            
+            <div class="suggestions">
+                <p>Try these:</p>
+                <button class="chip" onclick="fillQuery('I want an extremely sensitive, fast-reacting momentum strategy for Bitcoin (BTC-USD). Use a very short lookback window (no more than 5 days) and a low entry threshold so it trades frequently.')">BTC Fast Momentum</button>
+                <button class="chip" onclick="fillQuery('Design a highly conservative mean reversion strategy for the S&P 500 (SPY). Use a long lookback period (50+ days) to ensure we only buy when it is deeply oversold, ignoring short-term market noise.')">SPY Conservative Reversion</button>
+                <button class="chip" onclick="fillQuery('Build an aggressive breakout strategy for MicroStrategy (MSTR). Since the stock is highly volatile, set the lookback window to 20 days so we only trigger on major price movements beyond the Donchian Channels.')">MSTR Aggressive Breakout</button>
+                
+                <button class="chip" onclick="fillQuery('I want a long-term momentum strategy for Apple (AAPL) using a 50-day lookback window, ensuring we only capture sustained macroeconomic trends.')">AAPL Steady Momentum</button>
+                <button class="chip" onclick="fillQuery('Design a mean reversion strategy for Tesla (TSLA) using a quick 10-day lookback window to aggressively buy massive short-term dips in price.')">TSLA Dip Buyer</button>
+                <button class="chip" onclick="fillQuery('Build a breakout strategy for Nvidia (NVDA) using a 14-day lookback to catch explosive moves whenever it breaks its recent 2-week highs.')">NVDA Volatility Breakout</button>
+                
+                <button class="chip" onclick="fillQuery('Find a mean reversion strategy for the Nasdaq ETF (QQQ) using a 20-day lookback, taking advantage of standard tech market pullbacks.')">QQQ Tech Reversion</button>
+                <button class="chip" onclick="fillQuery('Create a momentum strategy for Ethereum (ETH-USD). Use a 30-day lookback to filter out daily noise and ride multi-week crypto trends.')">ETH Crypto Momentum</button>
+                <button class="chip" onclick="fillQuery('Find a breakout strategy for Palantir (PLTR) using a very tight 5-day lookback to instantly jump on sudden AI hype spikes.')">PLTR Hype Breakout</button>
+                <button class="chip" onclick="fillQuery('Design a mean reversion strategy for the Volatility ETF (VIXY). Use a 15-day lookback to profit when sudden market panic starts to fade.')">VIX Panic Fader</button>
+            </div>
+        </section>
+
+        <!-- Loading State -->
+        <section id="loading-state" class="hidden">
+            <div class="spinner"></div>
+            <h3>Agents are working...</h3>
+            <p>Generating hypothesis → Fetching 2 years of data → Running backtest → Critic evaluation</p>
+        </section>
+
+        <!-- Error State -->
+        <section id="error-state" class="hidden glass-card error-card">
+            <h3 id="error-title">Strategy Rejected</h3>
+            <p id="error-message"></p>
+            <p class="history-note" id="error-history"></p>
+        </section>
+
+        <!-- Results Dashboard -->
+        <section id="results-dashboard" class="hidden">
+            
+            <!-- Summary Card -->
+            <div class="glass-card summary-card">
+                <div class="status-badge approved">Approved</div>
+                <h2 id="res-strategy-title">Momentum on AAPL</h2>
+                <p id="res-description" class="description-text"></p>
+            </div>
+
+            <!-- Execution Card -->
+            <div id="execution-card" class="glass-card hidden" style="border-color: var(--success); background: rgba(0, 184, 148, 0.05);">
+                <h3 style="color: var(--success); margin-bottom: 0.5rem;">Live Execution Status</h3>
+                <p id="exec-message" class="description-text" style="margin-top: 0; margin-bottom: 1rem;"></p>
+                <a href="https://app.alpaca.markets/paper/dashboard/overview" target="_blank" style="display: inline-block; background: var(--success); color: white; padding: 0.5rem 1.5rem; border-radius: 20px; text-decoration: none; font-weight: 600; font-size: 0.9rem;">View Portfolio in Alpaca ↗</a>
+            </div>
+
+            <!-- Metrics Grid -->
+            <div class="metrics-grid">
+                <div class="metric-card glass-card">
+                    <span class="label">Sharpe Ratio</span>
+                    <span class="value" id="val-sharpe">--</span>
+                </div>
+                <div class="metric-card glass-card">
+                    <span class="label">CAGR</span>
+                    <span class="value" id="val-cagr">--</span>
+                </div>
+                <div class="metric-card glass-card">
+                    <span class="label">Max Drawdown</span>
+                    <span class="value bad" id="val-drawdown">--</span>
+                </div>
+                <div class="metric-card glass-card">
+                    <span class="label">Win Rate</span>
+                    <span class="value" id="val-winrate">--</span>
+                </div>
+                <div class="metric-card glass-card">
+                    <span class="label">Total Trades</span>
+                    <span class="value" id="val-trades">--</span>
+                </div>
+            </div>
+
+            <!-- Chart -->
+            <div class="chart-container glass-card">
+                <h3>Equity Curve</h3>
+                <canvas id="equityChart"></canvas>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Chart.js via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
