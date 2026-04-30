@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+pandas
+numpy
+yfinance
+scikit-learn
+python-dotenv
+groq
+pydantic>=2.0
+matplotlib
+plotly
+pytest
+httpx
+ta
